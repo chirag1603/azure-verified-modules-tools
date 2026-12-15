@@ -160,6 +160,7 @@ jobs:
             .github/actions/azure-local-environment-lease
             scripts/bicep-workflows
             repository-management/shared
+            ${{ inputs.e2eRoute == 'azure-local' && 'src/Avm.Authoring' || '' }}
       - name: Check selected test and install Azure tools
         id: context
         if: ${{ !fromJSON(inputs.testCase).E2eIgnore }}
