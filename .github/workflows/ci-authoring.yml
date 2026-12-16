@@ -2,9 +2,8 @@ name: 'Authoring: CI'
 
 on:
   push:
-    branches: [main, users/chirag1603/hci-verified-consumer]
+    branches: [main]
     paths:
-      - '.github/workflows/ci-authoring.yml'
       - 'src/Avm.Authoring/**'
       - 'build/**'
       - 'build.ps1'
