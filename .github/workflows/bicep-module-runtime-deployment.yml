@@ -445,6 +445,8 @@ jobs:
             $arguments += '--subscription-cleanup-management-group-id', $env:SUBSCRIPTION_CLEANUP_MANAGEMENT_GROUP_ID
           }
           if ($env:E2E_ROUTE -ceq 'azure-local') {
+            # Azure Local consumers are subscription-scoped, not CI management-group targets.
+            $arguments += '--management-group-id='
             $data = Get-Content -LiteralPath $env:HCI_DATA_PATH -Raw -ErrorAction Stop | ConvertFrom-Json -AsHashtable
             if ($data.parameterOverrides -isnot [Collections.IDictionary] -or $data.parameterOverrides.Count -eq 0) {
               throw [InvalidOperationException]::new('The Azure Local consumer did not provide deployment parameter overrides.')

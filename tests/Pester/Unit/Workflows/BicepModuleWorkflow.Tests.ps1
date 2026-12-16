@@ -122,6 +122,7 @@ Describe 'Bicep runtime resource retention' {
             & ([scriptblock]::Create($command))
             $script:cliArguments | Should -Contain "--keep-resources=$Keep"
             $script:cliArguments | Should -Contain '--cleanup-state-path'
+            $script:cliArguments | Should -Not -Contain '--management-group-id='
         }
     }
 
@@ -182,6 +183,7 @@ Describe 'Bicep runtime resource retention' {
         $document.parameters.preparedHciEnvironment.value.vSwitchName | Should -BeExactly 'vmswitch'
         $script:cliArguments | Should -Contain '--protected-resource-ids'
         $script:cliArguments | Should -Contain '["/subscriptions/fixture/resourceGroups/control"]'
+        $script:cliArguments | Should -Contain '--management-group-id='
     }
 }
 

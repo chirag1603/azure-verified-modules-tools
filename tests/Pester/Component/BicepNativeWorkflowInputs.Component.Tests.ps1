@@ -426,6 +426,24 @@ Describe 'Component: Bicep native reserved execution boundary' -Tag Component {
             $script:fixture.Calls | Should -HaveCount 0
         }
 
+        It 'does not inherit an unrelated CI management-group target when explicitly subscription-scoped' {
+            $env:AVM_CI_SECRETS = '{"VALIDATE_MANAGEMENT_GROUP_ID":"/providers/Microsoft.Management/managementGroups/other"}'
+            $parameterFile = Join-Path $TestDrive 'subscription-parameters.json'
+            @{ parameters = @{ resourceGroupName = @{ value = $script:options.Parameters.resourceGroupName } } } |
+                ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $parameterFile
+            $protected = ConvertTo-Json -InputObject $script:options.ProtectedResourceIds -Compress
+            $result = avm -SkipModuleVersionCheck test e2e --path $script:options.Path --ecosystem bicep `
+                --subscription-id $script:options.SubscriptionId --tenant-id $script:options.TenantId `
+                --location $script:options.Location --resource-location $script:options.ResourceLocation `
+                --resource-group-prefix $script:options.ResourceGroupPrefix `
+                --cleanup-state-path $script:options.CleanupStatePath --parameter-file $parameterFile `
+                --protected-resource-ids $protected --test-subscription-ids $script:options.TestSubscriptionIds `
+                --use-ci-inputs --management-group-id= --phase Deploy --confirm=false --passthru
+            $result.Status | Should -Be 'pass'
+            $saved = Get-Content -LiteralPath $script:fixture.StatePath -Raw | ConvertFrom-Json -AsHashtable
+            $saved.case.managementGroupId | Should -BeNullOrEmpty
+        }
+
         It 'refuses a context for another selected case' {
             $script:consumer.modulePath = 'avm/res/test/other'
             $script:consumer | ConvertTo-Json | Set-Content -LiteralPath $env:AVM_AZURE_LOCAL_CONSUMER_CONTEXT
