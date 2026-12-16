@@ -30,6 +30,13 @@ AfterAll {
 }
 
 Describe 'Component: Bicep Azure Local lock dependencies' -Tag Component {
+    AfterEach {
+        $copiedModuleBase = Join-Path $TestDrive 'azure-local' 'src' 'Avm.Authoring'
+        Get-Module Avm.Authoring | Where-Object ModuleBase -EQ $copiedModuleBase |
+            Remove-Module -Force -ErrorAction Stop
+        Import-Module (Join-Path $script:repoRoot 'src' 'Avm.Authoring' 'Avm.Authoring.psd1') -Force -ErrorAction Stop
+    }
+
     It 'provides lock dependencies only for the <Route> checkout' -ForEach @(
         @{ Route = 'azure-local'; NeedsLock = $true }
         @{ Route = 'native'; NeedsLock = $false }
