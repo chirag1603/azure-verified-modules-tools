@@ -2,7 +2,7 @@ name: 'Workflows: CI'
 
 on:
   push:
-    branches: [main]
+    branches: [main, users/chirag1603/hci-verified-consumer]
     paths:
       - '.github/workflows/**'
       - '.github/actions/**'
